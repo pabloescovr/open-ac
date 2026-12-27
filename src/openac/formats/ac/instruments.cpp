@@ -156,6 +156,9 @@ std::vector<Needle> read_analog_instruments(const AcIni& ini, const std::map<std
                 notes.push_back("analog_instruments.ini [" + s + "] LUT " + t + " is not among the car's files");
             }
         }
+        // The speedometer's table without a LUT: analog_speed_curve.lut, which the game finds by its name.
+        if (s == "SPEED_INDICATOR" && n.table.empty())
+            if (const auto f = files.find("analog_speed_curve.lut"); f != files.end()) n.table = parse_lut(f->second);
         out.push_back(std::move(n));
     }
     return out;

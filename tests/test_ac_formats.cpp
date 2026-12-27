@@ -891,6 +891,28 @@ TEST(ac_analog_instruments) {
     CHECK(notes.size() == 1 && notes[0].find("CLOCK") != std::string::npos);
 }
 
+// The speedometer without a LUT turns by the car's analog_speed_curve.lut, where it has one; the other needles do not.
+TEST(ac_analog_speed_curve) {
+    const std::string speed = "[SPEED_INDICATOR]\nOBJECT_NAME=ARROW_SPEED\nZERO=0\nSTEP=300\n";
+    const std::string rpm = "[RPM_INDICATOR]\nOBJECT_NAME=ARROW_RPM\nZERO=0\nSTEP=0.02\n";
+    const std::map<std::string, std::string> files{{"analog_speed_curve.lut", "0|-20\n100|80\n200|130\n"}, {"speed.lut", "0|5\n100|95\n"}};
+    std::vector<std::string> notes;
+    const auto n = ac::read_analog_instruments(ac::AcIni::parse(speed + rpm), files, notes);
+    CHECK(n.size() == 2);
+    if (n.size() != 2) return;
+    const auto& s = n[0].input == "speed_kmh" ? n[0] : n[1];
+    const auto& r = n[0].input == "speed_kmh" ? n[1] : n[0];
+    CHECK(std::fabs(s.angle(0) + 20) < 1e-3f && std::fabs(s.angle(50) - 30) < 1e-3f && std::fabs(s.angle(150) - 105) < 1e-3f);
+    CHECK(std::fabs(s.angle(250) - 130) < 1e-3f); // past its end: held
+    CHECK(r.table.empty() && std::fabs(r.angle(4000) - 80) < 1e-3f);
+    // Its own LUT goes first; without either, STEP.
+    const auto own = ac::read_analog_instruments(ac::AcIni::parse(speed + "LUT=speed.lut\n"), files, notes);
+    CHECK(own.size() == 1 && std::fabs(own[0].angle(50) - 50) < 1e-3f);
+    const auto step = ac::read_analog_instruments(ac::AcIni::parse(speed), {}, notes);
+    CHECK(step.size() == 1 && step[0].table.empty() && std::fabs(step[0].angle(2) - 600) < 1e-3f);
+    CHECK(notes.empty());
+}
+
 TEST(ac_car_hull) {
     sim::CarSpec spec = sim::read_car_spec({{"car.ini", "[BASIC]\nGRAPHICS_OFFSET=0,-0.5,0.1\nINERTIA=1.6,1.2,3\n"}});
     sim::CarReach r = sim::car_reach(spec);

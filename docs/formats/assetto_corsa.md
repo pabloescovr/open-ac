@@ -394,7 +394,9 @@ its low body, as it should.
 Needles (`read_analog_instruments`): each section names a node, `OBJECT_NAME` (an `ARROW_` null under `COCKPIT_HR`,
 its z axis pointing ahead), turned about its own z axis by `ZERO` + `STEP` x (value - `MIN_VALUE`) degrees, the value
 held at `MIN_VALUE` and above; with `LUT` (inline `(value=degrees|...)`, or a `.lut` of the car's data) by the table
-instead. A positive angle turns it clockwise as the driver sees it. `[RPM_INDICATOR]` follows the engine's rpm,
+instead. The speedometer without a `LUT` turns by `analog_speed_curve.lut` (km/h|degrees) where the car's data has one: the
+game finds it by its name, no key names it, and `STEP` beside it can be anything (the Ferrari 288 GTO's is 281, the Audi
+Sport quattro's 0). A positive angle turns it clockwise as the driver sees it. `[RPM_INDICATOR]` follows the engine's rpm,
 `[SPEED_INDICATOR]` the speed in km/h, `[TURBO_INDICATOR]` the boost in bar, `[FUEL_INDICATOR]` the fuel in litres,
 `[WATER_TEMP]` the water's temperature; `[PLACE_HOLDER_n]` sections (gauges the game does not drive) stay at their
 `MIN_VALUE`. `OBJECT_NAME_MAX` is a second needle at the highest rpm reached. An empty `OBJECT_NAME` (58 stock
